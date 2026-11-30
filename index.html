@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RTX Helper</title>
+<style>
+:root{--bg:#f3f1f7;--card:#fff;--ink:#1d1b26;--mut:#6b6880;--line:#e3dfee;--acc:#5b4bd6;--acc2:#ece9ff;--ok:#1d8a5b;--code:#1d1b26;--codeink:#d9f2e4}
+@media (prefers-color-scheme:dark){:root{--bg:#14131b;--card:#1d1c27;--ink:#ecebf3;--mut:#9a97ae;--line:#2e2c3d;--acc:#9a8dff;--acc2:#2a2745;--ok:#5fd6a0;--code:#0d0c12;--codeink:#bff0d6}}
+*{box-sizing:border-box;margin:0}
+html{padding-top:env(safe-area-inset-top,0)}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;padding:20px 16px 48px}
+main{max-width:620px;margin:0 auto}
+h1{font-size:1.5rem;line-height:1.3;margin-bottom:4px}
+.sub{color:var(--mut);margin-bottom:22px;font-size:.95rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{font-size:1.05rem;margin-bottom:4px;display:flex;gap:10px;align-items:center}
+.n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:.85rem;flex:none}
+.hint{color:var(--mut);font-size:.88rem;margin:2px 0 12px 36px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
+input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.gap{height:10px}
+pre{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 14px;font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+button{font:inherit;font-size:.9rem;border:0;border-radius:10px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:var(--acc2);color:var(--acc)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:10px 0}
+.chip{white-space:nowrap;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.list{display:grid;gap:8px;max-height:340px;overflow:auto}
+.item{text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.item small{display:block;color:var(--mut);font-size:.78rem}
+.item.on{border-color:var(--acc);background:var(--acc2)}
+.lbl{font-size:.85rem;color:var(--mut);margin-top:10px}
+.toggle{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--mut);margin-top:12px}
+details{margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600}
+details p,details li{color:var(--mut);font-size:.9rem;margin-top:6px}
+details ol{padding-left:20px}
+.empty{color:var(--mut);font-size:.9rem}
+.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>RTX Helper</h1>
+<p class="sub">Shizuku আর Termux দিয়ে যেকোনো অ্যাপের পারমিশন দিন। অ্যাপ আর পারমিশন বেছে নিন, কমান্ড তৈরি হবে, কপি করে Termux-এ চালান।</p>
+
+<details open>
+<summary>প্রথমবার? এই ৫টা ধাপ করুন</summary>
+<ol>
+<li>Play Store বা GitHub থেকে <b>Shizuku</b> অ্যাপ ইনস্টল করুন।</li>
+<li>Settings → About phone-এ Build number (Xiaomi/Poco-তে OS বা MIUI version) ৭ বার চাপুন। খুঁজে না পেলে Settings সার্চে "build number" লিখুন।</li>
+<li>Developer options → <b>Wireless debugging</b> চালু করুন (Wi-Fi কানেক্টেড থাকতে হবে, Android 11 বা তার ওপরে)।</li>
+<li>Shizuku খুলে "Start via Wireless debugging" থেকে pairing করে <b>Start</b> চাপুন। ওপরে "Shizuku is running" দেখালে ঠিক আছে।</li>
+<li>Settings → Apps → Shizuku এবং Termux, দুটোর Battery → <b>Unrestricted</b> করুন।</li>
+</ol>
+<p>পরীক্ষা: Termux-এ <code>rish -c id</code> লিখলে <code>uid=2000(shell)</code> আসবে। "Server is not running" এলে Shizuku আবার Start করুন।</p>
+</details>
+
+<section>
+<h2><span class="n">1</span>অ্যাপ খুঁজুন</h2>
+<p class="hint">অ্যাপের নামের একটা অংশ লিখুন, package name খোঁজার কমান্ড পাবেন।</p>
+<input type="text" id="app" placeholder="যেমন: taskbar" autocomplete="off" autocapitalize="off">
+<pre id="findcmd">rish -c "pm list packages | grep -i নাম"</pre>
+<div class="row"><button data-copy="findcmd">কপি করুন</button></div>
+</section>
+
+<section>
+<h2><span class="n">2</span>Package name লিখুন</h2>
+<p class="hint">ওপরের কমান্ডের ফলাফল থেকে বসান। package: লেখা থাকলেও চলবে।</p>
+<input type="text" id="pkg" placeholder="com.farmerbb.taskbar" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div id="extrawrap" style="display:none">
+<div class="gap"></div>
+<input type="text" id="svc" placeholder="Service class, যেমন: .MyService" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="hint" style="margin-left:0;margin-top:6px">এই পারমিশনে অ্যাপের Service class নাম লাগে।</p>
+</div>
+</section>
+
+<section>
+<h2><span class="n">3</span>পারমিশন বেছে নিন</h2>
+<input type="text" id="q" placeholder="খুঁজুন: overlay, camera, storage..." autocomplete="off">
+<div class="chips" id="chips"></div>
+<div class="list" id="list"></div>
+</section>
+
+<section>
+<h2><span class="n">4</span>কমান্ড চালান</h2>
+<div id="out"><p class="empty">Package name লিখে একটা পারমিশন বাছুন।</p></div>
+<label class="toggle"><input type="checkbox" id="raw"> rish ছাড়া কমান্ড দেখান (adb shell বা root shell-এর জন্য)</label>
+</section>
+</main>
+
+<script>
+const G={a:"বিশেষ অ্যাক্সেস",b:"রানটাইম পারমিশন",c:"ব্যাকগ্রাউন্ড ও ব্যাটারি",d:"অ্যাপ ম্যানেজমেন্ট",e:"সার্ভিস"};
+// kind: op = appops, pm = pm grant, cmd = custom {p}=package {s}=service
+const P=[
+["a","Display over other apps","অন্য অ্যাপের ওপরে দেখানো","op","SYSTEM_ALERT_WINDOW"],
+["a","Modify system settings","সিস্টেম সেটিংস পরিবর্তন","op","WRITE_SETTINGS"],
+["a","Install unknown apps","অজানা অ্যাপ ইনস্টল","op","REQUEST_INSTALL_PACKAGES"],
+["a","All files access","সব ফাইল অ্যাক্সেস","op","MANAGE_EXTERNAL_STORAGE"],
+["a","Usage access","ইউজেজ অ্যাক্সেস","op","GET_USAGE_STATS"],
+["a","Alarms and reminders","এক্সাক্ট অ্যালার্ম","op","SCHEDULE_EXACT_ALARM"],
+["a","Picture-in-picture","পিকচার-ইন-পিকচার","op","PICTURE_IN_PICTURE"],
+["a","Full-screen intent","ফুল-স্ক্রিন নোটিফিকেশন","op","USE_FULL_SCREEN_INTENT"],
+["a","Turn screen on","স্ক্রিন চালু করা","op","TURN_SCREEN_ON"],
+["a","Allow restricted settings","রেস্ট্রিক্টেড সেটিংস","op","ACCESS_RESTRICTED_SETTINGS"],
+["a","Write secure settings","সিকিউর সেটিংস লেখা","pm","WRITE_SECURE_SETTINGS"],
+["a","Read logs","সিস্টেম লগ পড়া","pm","READ_LOGS"],
+["a","Dump system info","dumpsys চালানো","pm","DUMP"],
+["a","Package usage stats","ইউজেজ স্ট্যাটস (pm)","pm","PACKAGE_USAGE_STATS"],
+["b","Camera","ক্যামেরা","pm","CAMERA"],
+["b","Microphone","মাইক্রোফোন","pm","RECORD_AUDIO"],
+["b","Precise location","সঠিক লোকেশন","pm","ACCESS_FINE_LOCATION"],
+["b","Approximate location","আনুমানিক লোকেশন","pm","ACCESS_COARSE_LOCATION"],
+["b","Background location","ব্যাকগ্রাউন্ড লোকেশন","pm","ACCESS_BACKGROUND_LOCATION"],
+["b","Contacts","কন্টাক্টস","pm","READ_CONTACTS"],
+["b","Calendar","ক্যালেন্ডার","pm","READ_CALENDAR"],
+["b","Read SMS","এসএমএস পড়া","pm","READ_SMS"],
+["b","Send SMS","এসএমএস পাঠানো","pm","SEND_SMS"],
+["b","Phone state","ফোন স্টেট","pm","READ_PHONE_STATE"],
+["b","Make calls","কল করা","pm","CALL_PHONE"],
+["b","Notifications","নোটিফিকেশন","pm","POST_NOTIFICATIONS"],
+["b","Photos","ছবি (Android 13+)","pm","READ_MEDIA_IMAGES"],
+["b","Videos","ভিডিও (Android 13+)","pm","READ_MEDIA_VIDEO"],
+["b","Audio files","অডিও (Android 13+)","pm","READ_MEDIA_AUDIO"],
+["b","Read storage","স্টোরেজ পড়া (পুরনো)","pm","READ_EXTERNAL_STORAGE"],
+["b","Write storage","স্টোরেজ লেখা (পুরনো)","pm","WRITE_EXTERNAL_STORAGE"],
+["b","Bluetooth connect","ব্লুটুথ কানেক্ট","pm","BLUETOOTH_CONNECT"],
+["b","Bluetooth scan","ব্লুটুথ স্ক্যান","pm","BLUETOOTH_SCAN"],
+["b","Nearby Wi-Fi devices","কাছের Wi-Fi ডিভাইস","pm","NEARBY_WIFI_DEVICES"],
+["b","Activity recognition","অ্যাক্টিভিটি রিকগনিশন","pm","ACTIVITY_RECOGNITION"],
+["b","Body sensors","বডি সেন্সর","pm","BODY_SENSORS"],
+["c","Run in background","ব্যাকগ্রাউন্ডে চলা","op","RUN_IN_BACKGROUND"],
+["c","Unrestricted background","সীমাহীন ব্যাকগ্রাউন্ড","op","RUN_ANY_IN_BACKGROUND"],
+["c","Wake lock","ওয়েক লক","op","WAKE_LOCK"],
+["c","Battery optimization off","ব্যাটারি অপ্টিমাইজেশন বন্ধ","cmd","dumpsys deviceidle whitelist +{p}","dumpsys deviceidle whitelist | grep {p}","dumpsys deviceidle whitelist -{p}"],
+["c","Standby bucket: active","স্ট্যান্ডবাই বাকেট active","cmd","am set-standby-bucket {p} active","am get-standby-bucket {p}","am set-standby-bucket {p} rare"],
+["d","Force stop","জোর করে বন্ধ","cmd","am force-stop {p}","pidof {p}",""],
+["d","Clear app data","ডেটা মুছে ফেলা","cmd","pm clear {p}","",""],
+["d","Disable app","অ্যাপ নিষ্ক্রিয়","cmd","pm disable-user --user 0 {p}","pm list packages -d | grep {p}","pm enable {p}"],
+["d","Enable app","অ্যাপ সক্রিয়","cmd","pm enable {p}","pm list packages -e | grep {p}","pm disable-user --user 0 {p}"],
+["d","Grant all permissions","সব রানটাইম পারমিশন","cmd","pm grant {p} android.permission.CAMERA; pm grant {p} android.permission.RECORD_AUDIO; pm grant {p} android.permission.ACCESS_FINE_LOCATION; pm grant {p} android.permission.POST_NOTIFICATIONS","dumpsys package {p} | grep granted=true",""],
+["e","Accessibility service","অ্যাক্সেসিবিলিটি সার্ভিস","cmd","settings put secure enabled_accessibility_services {p}/{s}; settings put secure accessibility_enabled 1","settings get secure enabled_accessibility_services","settings put secure enabled_accessibility_services ''","svc"],
+["e","Notification access","নোটিফিকেশন অ্যাক্সেস","cmd","cmd notification allow_listener {p}/{s}","cmd notification list_listeners","cmd notification disallow_listener {p}/{s}","svc"]
+];
+const $=id=>document.getElementById(id);
+let grp="all",sel=null;
+function chips(){const c=$("chips");c.innerHTML="";
+[["all","সব"],...Object.entries(G)].forEach(([k,v])=>{const b=document.createElement("button");b.className="chip"+(grp===k?" on":"");b.textContent=v;b.onclick=()=>{grp=k;chips();list()};c.appendChild(b)})}
+function list(){const q=$("q").value.toLowerCase(),l=$("list");l.innerHTML="";
+const r=P.map((x,i)=>[x,i]).filter(([x])=>(grp==="all"||x[0]===grp)&&(x[1]+x[2]+x[4]).toLowerCase().includes(q));
+if(!r.length){l.innerHTML='<p class="empty">কিছু পাওয়া যায়নি।</p>';return}
+r.forEach(([x,i])=>{const b=document.createElement("button");b.className="item"+(sel===i?" on":"");
+b.innerHTML=x[1]+"<small>"+x[2]+"</small>";b.onclick=()=>{sel=i;list();gen();$("out").scrollIntoView({behavior:"smooth",block:"nearest"})};l.appendChild(b)})}
+function wrap(c){return $("raw").checked?c:'rish -c "'+c.replace(/"/g,'\\"')+'"'}
+function gen(){const o=$("out"),p=$("pkg").value.trim().replace(/^package:/,""),s=$("svc").value.trim();
+const x=sel===null?null:P[sel];$("extrawrap").style.display=x&&x[7]==="svc"?"block":"none";
+if(!p||!x){o.innerHTML='<p class="empty">Package name লিখে একটা পারমিশন বাছুন।</p>';return}
+let run,ver,rev;
+if(x[3]==="op"){run="appops set "+p+" "+x[4]+" allow";ver="appops get "+p+" "+x[4];rev="appops set "+p+" "+x[4]+" default"}
+else if(x[3]==="pm"){run="pm grant "+p+" android.permission."+x[4];ver="dumpsys package "+p+" | grep "+x[4];rev="pm revoke "+p+" android.permission."+x[4]}
+else{const f=t=>t.replace(/\{p\}/g,p).replace(/\{s\}/g,s.startsWith(".")?s:s);run=f(x[4]);ver=f(x[5]);rev=f(x[6])}
+if(x[7]==="svc"&&!s){o.innerHTML='<p class="empty">ওপরে Service class নাম লিখুন।</p>';return}
+const blk=(t,c,id)=>c?'<div class="lbl">'+t+'</div><pre id="'+id+'">'+wrap(c).replace(/</g,"&lt;")+'</pre><div class="row"><button data-copy="'+id+'">কপি করুন</button></div>':"";
+o.innerHTML='<div class="ok"><b>'+x[1]+'</b> — '+x[2]+'</div>'+blk("পারমিশন দিন","run".length&&run,"c1")+blk("যাচাই করুন (সফল হলে allow বা granted=true দেখাবে)",ver,"c2")+blk("ফিরিয়ে নিন",rev,"c3")+
+(x[3]==="op"?'<p class="empty" style="margin-top:10px">কোনো এরর না এলে কমান্ড সফল। যাচাইয়ের কমান্ড timeout দিলেও পারমিশন আগেই দেওয়া হয়ে থাকতে পারে।</p>':"")}
+function copy(id){const t=$(id).textContent;
+const done=()=>{const b=document.querySelector('[data-copy="'+id+'"]');const o=b.textContent;b.textContent="কপি হয়েছে";setTimeout(()=>b.textContent=o,1200)};
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();
+function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copy(b.dataset.copy)});
+$("app").oninput=()=>{const v=$("app").value.trim().replace(/["\\]/g,"")||"নাম";$("findcmd").textContent='rish -c "pm list packages | grep -i '+v+'"'};
+["pkg","svc"].forEach(i=>$(i).oninput=gen);$("q").oninput=list;$("raw").onchange=gen;
+chips();list();
+</script>
+</body>
+</html>
