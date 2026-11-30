@@ -128,7 +128,7 @@ GitHub-এ `termux-app_..._universal.apk` ফাইলটা নামালে 
 Termux খুলে নিচের কমান্ড কপি করে পেস্ট করুন, তারপর Enter:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/USERNAME/rtx-helper/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/piyal2545/rtx-helper/main/install.sh | bash
 ```
 
 এটা নিজে নিজে করবে:

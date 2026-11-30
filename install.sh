@@ -4,7 +4,7 @@ main() {
 G='\033[1;32m'; Y='\033[1;33m'; N='\033[0m'
 say(){ printf "\n${G}▶ %s${N}\n" "$*"; }
 warn(){ printf "${Y}! %s${N}\n" "$*"; }
-REPO="https://raw.githubusercontent.com/USERNAME/rtx-helper/main"
+REPO="https://raw.githubusercontent.com/piyal2545/rtx-helper/main"
 DIR="$HOME/.rtxhelper"
 SRC="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 export DEBIAN_FRONTEND=noninteractive
